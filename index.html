@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лабораторная работа № 6. Основы JavaScript</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 16px; }
+  fieldset { margin-bottom: 14px; }
+  input { width: 90px; margin-right: 8px; }
+  .res { font-weight: bold; margin-top: 6px; word-break: break-all; }
+  button { padding: 8px 20px; font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>Лабораторная работа № 6. Основы JavaScript</h1>
+
+<fieldset>
+  <legend>1. Возведение в степень pow(x, n)</legend>
+  x: <input type="number" id="powX" value="2">
+  n: <input type="number" id="powN" value="10" min="1">
+  <div class="res" id="powRes"></div>
+</fieldset>
+
+<fieldset>
+  <legend>2. НОД gcd(a, b)</legend>
+  a: <input type="number" id="gcdA" value="48" min="0">
+  b: <input type="number" id="gcdB" value="18" min="0">
+  <div class="res" id="gcdRes"></div>
+</fieldset>
+
+<fieldset>
+  <legend>3. Наименьшая цифра minDigit(x)</legend>
+  x: <input type="number" id="minX" value="48251" min="0">
+  <div class="res" id="minRes"></div>
+</fieldset>
+
+<fieldset>
+  <legend>4. Pluralization pluralizeRecords(n)</legend>
+  n: <input type="number" id="plN" value="21" min="0">
+  <div class="res" id="plRes"></div>
+</fieldset>
+
+<fieldset>
+  <legend>5. Числа Фибоначчи fibb(n), n ≤ 1000</legend>
+  n: <input type="number" id="fibN" value="10" min="0" max="1000">
+  <div class="res" id="fibRes"></div>
+</fieldset>
+
+<button id="run">Вычислить</button>
+
+<script>
+// 1. Возведение в степень (натуральное n), без оператора **
+function pow(x, n) {
+  let result = 1;
+  for (let i = 0; i < n; i++) result *= x;
+  return result;
+}
+
+// 2. НОД (алгоритм Евклида)
+function gcd(a, b) {
+  while (b !== 0) {
+    const t = b;
+    b = a % b;
+    a = t;
+  }
+  return a;
+}
+
+// 3. Наименьшая цифра числа
+function minDigit(x) {
+  const digits = String(x).split('').map(Number);
+  return Math.min(...digits);
+}
+
+// 4. Множественное число (правила one / few / many для русского языка)
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+function pluralizeRecords(n) {
+  return 'В результате выполнения запроса ' +
+    plural(n, 'была найдена', 'было найдено', 'было найдено') + ' ' + n + ' ' +
+    plural(n, 'запись', 'записи', 'записей');
+}
+
+// 5. Числа Фибоначчи (BigInt, т.к. fibb(1000) не помещается в Number)
+function fibb(n) {
+  let a = 0n, b = 1n;
+  for (let i = 0; i < n; i++) [a, b] = [b, a + b];
+  return a;
+}
+
+// Считывание значений со страницы и вывод результатов
+function num(id) { return Number(document.getElementById(id).value); }
+function out(id, text) { document.getElementById(id).textContent = text; }
+
+function run() {
+  const x = num('powX'), n = num('powN');
+  out('powRes', Number.isInteger(n) && n >= 1
+    ? `pow(${x}, ${n}) = ${pow(x, n)}` : 'n должно быть натуральным числом');
+
+  const a = num('gcdA'), b = num('gcdB');
+  out('gcdRes', Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0
+    ? `gcd(${a}, ${b}) = ${gcd(a, b)}` : 'Введите целые неотрицательные числа');
+
+  const m = num('minX');
+  out('minRes', Number.isInteger(m) && m >= 0
+    ? `minDigit(${m}) = ${minDigit(m)}` : 'Введите целое неотрицательное число');
+
+  const p = num('plN');
+  out('plRes', Number.isInteger(p) && p >= 0
+    ? pluralizeRecords(p) : 'Введите целое неотрицательное число');
+
+  const f = num('fibN');
+  out('fibRes', Number.isInteger(f) && f >= 0 && f <= 1000
+    ? `fibb(${f}) = ${fibb(f)}` : 'Введите целое число от 0 до 1000');
+}
+
+document.getElementById('run').addEventListener('click', run);
+run();
+</script>
+</body>
+</html>
